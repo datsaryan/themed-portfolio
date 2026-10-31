@@ -1,214 +1,304 @@
-import { ProfileData, ProjectItem, SkillCategory, Certification, EducationItem, ExperienceItem } from '../types/portfolio';
+export interface ProjectItem {
+  id: string;
+  missionNumber: string;
+  title: string;
+  subtitle: string;
+  dates: string;
+  sector: string;
+  techStack: string[];
+  summary: string;
+  bullets: string[];
+  githubUrl?: string;
+  liveUrl?: string;
+  metrics?: string[];
+  accentColor?: string;
+}
 
-export const FALLBACK_PROFILE: ProfileData = {
-  name: "Aryan Singh",
-  title: "Full-Stack Developer | Java · Spring Boot · React",
-  bio: "B.Tech CSE student at OP Jindal University with a passion for building robust, scalable full-stack applications. Experienced in Java backend development with Spring Boot, JWT authentication, and RESTful API design, as well as modern React + TypeScript frontends. Lover of clean code, system design, and the Upside Down.",
-  email: "aryansobdh@gmail.com",
-  phone: "+91 8602879043",
-  githubUrl: "https://github.com/datsaryan",
-  linkedinUrl: "https://www.linkedin.com/in/aryan-singh-19b0a2293/",
-  leetcodeUrl: "https://leetcode.com/u/datsaryan/",
-  location: "Raigarh, Chhattisgarh, India",
-  avatarUrl: "https://avatars.githubusercontent.com/u/datsaryan"
-};
+export interface SkillCategory {
+  category: string;
+  suitModule: string;
+  icon: string;
+  skills: string[];
+  description: string;
+}
 
-export const FALLBACK_PROJECTS: ProjectItem[] = [
-  {
-    id: 1,
-    title: "HireTrack ATS",
-    description: "A full-stack Applicant Tracking System built with Spring Boot and React. Features include JWT-based RBAC (Admin, HR, Candidate roles), Flyway database migrations, RESTful API design with comprehensive JUnit & Mockito test coverage, and a responsive Tailwind CSS frontend with real-time job tracking.",
-    techStack: "Java, Spring Boot, Spring Security, JWT, RBAC, Flyway, PostgreSQL, React, TypeScript, Tailwind CSS, JUnit, Mockito, Maven",
-    githubUrl: "https://github.com/datsaryan/hire-track-ats",
-    liveUrl: null,
-    imageUrl: null,
-    featured: true,
-    displayOrder: 1
-  },
-  {
-    id: 2,
-    title: "Face-Based Attendance System",
-    description: "An intelligent attendance management system leveraging computer vision and facial recognition. Automates attendance marking using real-time face detection, stores records in a structured database, and provides an admin dashboard for monitoring and reporting.",
-    techStack: "Python, OpenCV, Face Recognition, Numpy, Pandas, SQLite, Tkinter",
-    githubUrl: "https://github.com/datsaryan/face-attendance-system",
-    liveUrl: null,
-    imageUrl: null,
-    featured: true,
-    displayOrder: 2
-  },
-  {
-    id: 3,
-    title: "InAmigos Foundation Website",
-    description: "Official website for the InAmigos Foundation NGO. Built a fully responsive, multi-page website with modern UI/UX principles. Includes sections for about, events, gallery, team, and contact with form integration.",
-    techStack: "HTML5, CSS3, JavaScript, React, REST API",
-    githubUrl: "https://github.com/datsaryan/inamigos-foundation",
-    liveUrl: null,
-    imageUrl: null,
-    featured: false,
-    displayOrder: 3
-  },
-  {
-    id: 4,
-    title: "Personal Portfolio Full-Stack",
-    description: "A production-quality full-stack personal portfolio with a Stranger Things aesthetic. Spring Boot REST API backend with JWT authentication, React + TypeScript + Tailwind CSS frontend, dual world mode (Hawkins ↔ Upside Down), CRT scanlines, procedural audio engine, and animated spore particles.",
-    techStack: "Java, Spring Boot, Spring Security, JWT, React, TypeScript, Tailwind CSS, Vite, PostgreSQL, H2, Flyway, Docker",
-    githubUrl: "https://github.com/datsaryan/themed-portfolio",
-    liveUrl: null,
-    imageUrl: null,
-    featured: true,
-    displayOrder: 4
-  }
-];
+export interface CertificationItem {
+  title: string;
+  issuer: string;
+  dates?: string;
+  link?: string;
+  type: 'internship' | 'workshop' | 'certification' | 'practice';
+  description: string;
+}
 
-export const FALLBACK_SKILLS: SkillCategory[] = [
-  {
-    id: 1,
-    categoryName: "Languages",
-    displayOrder: 1,
-    skills: [
-      { name: "Java", proficiency: 90 },
-      { name: "Python", proficiency: 80 },
-      { name: "C", proficiency: 70 },
-      { name: "C++", proficiency: 72 },
-      { name: "SQL", proficiency: 85 },
-      { name: "JavaScript", proficiency: 82 },
-      { name: "TypeScript", proficiency: 78 }
-    ]
+export const RESUME_DATA = {
+  personal: {
+    name: "Aryan Singh",
+    heroCodename: "SPIDER // EARTH-1610",
+    title: "Full Stack Engineer",
+    tagline: "YOUR FRIENDLY NEIGHBORHOOD FULL STACK ENGINEER",
+    phone: "+91 8602879043",
+    email: "aryansobdh@gmail.com",
+    location: "Raigarh, India",
+    status: "ACTIVE OPERATIVE // OPEN TO OPPORTUNITIES",
+    links: {
+      github: "https://github.com/datsaryan",
+      linkedin: "https://www.linkedin.com/in/aryan-singh-19b0a2293/",
+      leetcode: "https://leetcode.com/u/datsaryan/",
+      resumePdf: "/Aryan_FullStack_Resume.pdf",
+    },
+    summary:
+      "Full-stack engineering student with hands-on experience building end-to-end web applications spanning REST APIs, relational databases, and modern JavaScript frontends. Comfortable owning a feature from schema design through UI, with practical experience in authentication, authorization, and multi-tenant systems. Strong Data Structures & Algorithms foundation from active LeetCode practice.",
   },
-  {
-    id: 2,
-    categoryName: "Backend & APIs",
-    displayOrder: 2,
-    skills: [
-      { name: "Spring Boot", proficiency: 88 },
-      { name: "REST APIs", proficiency: 90 },
-      { name: "JWT Auth", proficiency: 85 },
-      { name: "RBAC", proficiency: 80 },
-      { name: "Spring Security", proficiency: 82 },
-      { name: "Flyway", proficiency: 75 }
-    ]
-  },
-  {
-    id: 3,
-    categoryName: "Frontend",
-    displayOrder: 3,
-    skills: [
-      { name: "React", proficiency: 82 },
-      { name: "Vite", proficiency: 78 },
-      { name: "HTML5", proficiency: 88 },
-      { name: "CSS3", proficiency: 85 },
-      { name: "Tailwind CSS", proficiency: 80 }
-    ]
-  },
-  {
-    id: 4,
-    categoryName: "Databases",
-    displayOrder: 4,
-    skills: [
-      { name: "PostgreSQL", proficiency: 82 },
-      { name: "MySQL", proficiency: 80 },
-      { name: "H2 (In-Memory)", proficiency: 75 }
-    ]
-  },
-  {
-    id: 5,
-    categoryName: "DevOps & Tools",
-    displayOrder: 5,
-    skills: [
-      { name: "Git", proficiency: 88 },
-      { name: "Docker", proficiency: 72 },
-      { name: "Maven", proficiency: 82 }
-    ]
-  },
-  {
-    id: 6,
-    categoryName: "Testing",
-    displayOrder: 6,
-    skills: [
-      { name: "JUnit", proficiency: 82 },
-      { name: "Mockito", proficiency: 78 },
-      { name: "Pytest", proficiency: 70 }
-    ]
-  },
-  {
-    id: 7,
-    categoryName: "CS Fundamentals",
-    displayOrder: 7,
-    skills: [
-      { name: "Data Structures & Algorithms", proficiency: 85 },
-      { name: "Object-Oriented Programming", proficiency: 88 },
-      { name: "System Design", proficiency: 75 },
-      { name: "Computer Networks", proficiency: 72 }
-    ]
-  }
-];
 
-export const FALLBACK_CERTIFICATIONS: Certification[] = [
-  {
-    id: 1,
-    title: "InAmigos Foundation Web Development Internship",
-    issuer: "InAmigos Foundation",
-    issuedDate: "2024",
-    credentialUrl: null,
-    description: "Completed an intensive web development internship building production-ready features for the InAmigos Foundation digital presence."
-  },
-  {
-    id: 2,
-    title: "Artificial Intelligence & Machine Learning Workshop",
-    issuer: "OP Jindal University",
-    issuedDate: "2024",
-    credentialUrl: null,
-    description: "Attended hands-on AI & ML workshop covering supervised learning, neural networks, and Python-based ML pipelines."
-  },
-  {
-    id: 3,
-    title: "IBM Full Stack Web Developer Certificate",
-    issuer: "IBM / Coursera",
-    issuedDate: "2024",
-    credentialUrl: null,
-    description: "Completed IBM's comprehensive full-stack web developer course covering cloud-native development, microservices, and DevOps fundamentals."
-  },
-  {
-    id: 4,
-    title: "NPTEL Internet of Things Certificate",
-    issuer: "NPTEL / IIT",
-    issuedDate: "2024",
-    credentialUrl: null,
-    description: "Earned NPTEL certification in Internet of Things, covering embedded systems, sensor integration, and IoT protocols."
-  },
-  {
-    id: 5,
-    title: "LeetCode — Consistent Problem Solver",
-    issuer: "LeetCode",
-    issuedDate: "2024",
-    credentialUrl: "https://leetcode.com/u/datsaryan/",
-    description: "Regular competitive programming practice focusing on data structures, dynamic programming, graphs, and binary search."
-  }
-];
-
-export const FALLBACK_EDUCATION: EducationItem[] = [
-  {
-    id: 1,
+  education: {
     institution: "OP Jindal University, Raigarh",
-    degree: "Bachelor of Technology",
-    fieldOfStudy: "Computer Science & Engineering",
-    cgpa: "7.8 / 10.0",
-    startYear: 2023,
-    endYear: 2027,
-    expected: true,
-    description: "Core coursework: Data Structures & Algorithms, OOP, Database Management, Operating Systems, Computer Networks, Software Engineering, System Design."
-  }
-];
+    degree: "B.Tech, Computer Science Engineering",
+    cgpa: "7.8 / 10",
+    timeline: "Expected June 2027",
+    relevantCoursework: [
+      "Data Structures",
+      "Computer Networks",
+      "NLP",
+      "Computer Vision",
+      "Artificial Intelligence",
+      "Machine Learning",
+      "Deep Learning",
+      "Database Management",
+      "Operating Systems",
+      "Programming Language Principles",
+    ],
+  },
 
-export const FALLBACK_EXPERIENCE: ExperienceItem[] = [
-  {
-    id: 1,
-    organization: "InAmigos Foundation",
-    role: "Web Developer Intern",
-    startDate: "2023",
-    endDate: "2024",
-    isCurrent: false,
-    description: "Developed and maintained the InAmigos Foundation website. Implemented responsive UI components, integrated backend APIs, and ensured cross-browser compatibility. Collaborated with design team to deliver pixel-perfect implementations.",
-    skillsUsed: "HTML, CSS, JavaScript, React, REST APIs"
-  }
-];
+  missions: [
+    {
+      id: "hiretrack",
+      missionNumber: "MISSION 01",
+      title: "HireTrack",
+      subtitle: "Full-Stack Applicant Tracking System (ATS)",
+      dates: "May 2026 – July 2026",
+      sector: "ENTERPRISE RECRUITMENT SYSTEMS",
+      techStack: [
+        "Java",
+        "Spring Boot",
+        "PostgreSQL",
+        "Flyway",
+        "React",
+        "Vite",
+        "JWT",
+        "Docker",
+        "Maven",
+        "JUnit",
+        "Mockito",
+      ],
+      summary:
+        "Full-stack multi-tenant applicant tracking platform with organization-scoped isolation, Kanban workflow, and automated scorecards.",
+      bullets: [
+        "Designed and built a full-stack, multi-tenant applicant tracking system with 25+ REST endpoints across a Spring Boot API, PostgreSQL + Flyway migrations, JWT-based auth, RBAC, and organization-scoped data isolation for managing job postings, candidates, and interview pipelines.",
+        "Built a React (Vite) frontend with a drag-and-drop Kanban board for candidate pipeline tracking, a hiring dashboard, and an Interviews module with many-to-many interviewer assignments and structured scorecards, backed by an activity log, cutting manual pipeline-tracking effort by an estimated 40%.",
+        "Wrote 50+ unit/integration tests with JUnit and Mockito achieving over 80% backend code coverage, containerized PostgreSQL with Docker, and managed the build with Maven.",
+        "Used Claude AI (Claude Code) as an AI pair-programming assistant for architecture planning, debugging, and implementing backend features, accelerating feature delivery against a structured project spec.",
+      ],
+      githubUrl: "https://github.com/datsaryan/hiretrack",
+      metrics: ["25+ REST Endpoints", "80%+ Code Coverage", "40% Pipeline Efficiency", "50+ Tests"],
+      accentColor: "#e62429",
+    },
+    {
+      id: "face-attendance",
+      missionNumber: "MISSION 02",
+      title: "Face-Based Attendance System",
+      subtitle: "Biometric Computer Vision Pipeline",
+      dates: "Dec 2025 – Feb 2026",
+      sector: "COMPUTER VISION & RECON",
+      techStack: [
+        "OpenCV",
+        "Tkinter",
+        "NumPy",
+        "Pandas",
+        "Pillow",
+        "Python-CSV",
+        "Pytest-Shutil",
+      ],
+      summary:
+        "Automated biometric attendance system tracking 300+ students in real-time with sub-second recognition latency.",
+      bullets: [
+        "Engineered a real-time facial recognition attendance pipeline using Haar cascades, automating tracking for 300+ students and reducing administrative overhead.",
+        "Built modular pipelines for dataset collection, preprocessing, face detection, and live recognition, boosting identification accuracy by 15% and cutting processing time by 25%.",
+        "Built a Tkinter GUI for non-technical staff to manage 120+ student attendance records, using CSV + Pandas for storage and retrieval in under 2 seconds, with recognition latency under 1 second per frame; validated modules with Pytest.",
+      ],
+      githubUrl: "https://github.com/datsaryan/Face-Recognition-Based-Attendance-Monitoring-System",
+      metrics: ["300+ Students Tracked", "<1s Frame Latency", "+15% Accuracy Boost", "<2s Data Retrieval"],
+      accentColor: "#a855f7",
+    },
+    {
+      id: "inamigos-ngo",
+      missionNumber: "MISSION 03",
+      title: "InAmigos Foundation Website",
+      subtitle: "NGO Awareness & Donation Platform",
+      dates: "Apr 2026 – May 2026",
+      sector: "CIVIL SOCIETY & PUBLIC WEB",
+      techStack: ["HTML5", "CSS3", "Vanilla JavaScript"],
+      summary:
+        "High-performance mobile-responsive web platform for a real NGO with live Razorpay payment processing.",
+      bullets: [
+        "Built a fully static, mobile-responsive single-page site for a real NGO across 10 sections using Flexbox/Grid across 3 breakpoints, achieving a 90+ Lighthouse performance score and sub-2-second page load time, with a live Razorpay donation gateway and a volunteer sign-up form.",
+      ],
+      githubUrl: "https://github.com/datsaryan/InAmigos-Projects",
+      metrics: ["90+ Lighthouse Score", "<2s Page Load Time", "10 Custom Sections", "Live Razorpay Integration"],
+      accentColor: "#ffd600",
+    },
+    {
+      id: "portfolio-fullstack",
+      missionNumber: "MISSION 04",
+      title: "Personal Portfolio Full-Stack",
+      subtitle: "Decoupled Web Architecture",
+      dates: "Aug 2026 – Sep 2026",
+      sector: "SYSTEM ARCHITECTURE & DEPLOYMENT",
+      techStack: [
+        "React",
+        "Vite",
+        "Java",
+        "Spring Boot",
+        "PostgreSQL",
+        "Flyway",
+        "Docker",
+        "Vercel",
+        "Render",
+        "Neon",
+      ],
+      summary:
+        "Full-stack decoupled portfolio served by a Spring Boot REST API, versioned PostgreSQL schema, and multi-cloud deployment.",
+      bullets: [
+        "Rebuilt a static HTML portfolio as a full-stack application, replacing hardcoded content with a React (Vite) frontend served by a Spring Boot REST API across 4 endpoints (/api/projects, /api/skills, /api/certifications, /api/contact).",
+        "Modeled and versioned the PostgreSQL schema with Flyway migrations, decoupling content updates (projects, skills, certifications) from frontend code changes.",
+        "Containerized PostgreSQL and the backend with Docker Compose, cutting local environment setup to 2 commands, and deployed the stack across 3 free-tier platforms (Neon, Render, Vercel) with a documented CORS and deployment guide.",
+      ],
+      liveUrl: "https://portfolio-eight-woad-18.vercel.app",
+      metrics: ["4 Spring REST Endpoints", "Dockerized Compose Stack", "3-Cloud Architecture", "Zero-Downtime Flyway"],
+      accentColor: "#00f0ff",
+    },
+    {
+      id: "gym-desk",
+      missionNumber: "MISSION 05",
+      title: "Gym Desk",
+      subtitle: "Membership, Renewals & Check-In Desk",
+      dates: "2026",
+      sector: "SMALL BUSINESS OPERATIONS",
+      techStack: [
+        "Node.js",
+        "Express",
+        "PostgreSQL",
+        "JWT",
+        "JavaScript",
+        "PWA",
+        "Docker",
+      ],
+      summary:
+        "Multi-tenant web app that replaces a local gym's paper register with member tracking, renewals, dues, WhatsApp reminders and daily check-in.",
+      bullets: [
+        "Built a gym management app on Node.js, Express and PostgreSQL to replace a paper register for a local gym, covering members, plan renewals, pending dues and full per-member payment history, with each gym's data isolated by gym_id so one deployment can serve several gyms.",
+        "Added a Today dashboard of renewals and dues with one-tap WhatsApp click-to-chat reminders, a once-per-day member check-in that can be undone, and an overview of active/expiring/expired members, monthly collections, busiest hours and members who have gone quiet.",
+        "Shipped an installable, phone-friendly PWA with a plain JavaScript frontend, JWT login with bcrypt password hashing, Helmet and rate limiting, JSON backup export, and API integration tests covering renewals, dues and isolation between gyms.",
+      ],
+      githubUrl: "https://github.com/datsaryan/GYM-Desk",
+      metrics: ["Multi-Tenant by gym_id", "Installable PWA", "WhatsApp Reminders", "JWT + bcrypt Auth"],
+      accentColor: "#22c55e",
+    },
+  ] as ProjectItem[],
+
+  skillCategories: [
+    {
+      category: "Languages",
+      suitModule: "CORE SYNAPSE LOGIC",
+      icon: "Terminal",
+      skills: ["Java", "Python", "C", "C++", "SQL", "JavaScript"],
+      description: "Low-level system fundamentals and high-level algorithmic execution.",
+    },
+    {
+      category: "Backend & APIs",
+      suitModule: "NEURAL BACKBONE / APIs",
+      icon: "Server",
+      skills: ["Spring Boot", "REST APIs", "JWT Auth", "RBAC", "Flyway"],
+      description: "Scalable micro-architectures, enterprise security, and transactional integrity.",
+    },
+    {
+      category: "Frontend",
+      suitModule: "OPTICAL HUD & UI",
+      icon: "Layout",
+      skills: ["React", "Vite", "HTML5", "CSS3", "JavaScript"],
+      description: "Kinetic interfaces, state management, and high-frequency rendering.",
+    },
+    {
+      category: "Databases",
+      suitModule: "PERSISTENT MEMORY CORES",
+      icon: "Database",
+      skills: ["PostgreSQL", "SQL", "MySQL"],
+      description: "Relational modeling, migration pipelines, and optimized query plans.",
+    },
+    {
+      category: "Tools & DevOps",
+      suitModule: "TACTICAL TOOLING & DEPLOY",
+      icon: "Wrench",
+      skills: ["Git", "GitHub", "Docker", "Maven", "VS Code"],
+      description: "Containerized workflows, version control, and automated build pipelines.",
+    },
+    {
+      category: "Testing & Quality",
+      suitModule: "INTEGRITY SHIELDS",
+      icon: "ShieldCheck",
+      skills: ["JUnit", "Mockito", "Pytest"],
+      description: "Test-driven verification, behavioral mocking, and regression prevention.",
+    },
+    {
+      category: "CS Concepts",
+      suitModule: "NEURAL FOUNDATIONS",
+      icon: "Cpu",
+      skills: [
+        "Data Structures",
+        "Algorithms",
+        "OOP",
+        "System Design basics",
+        "Complexity Analysis",
+      ],
+      description: "Rigorous algorithmic discipline and asymptotic efficiency.",
+    },
+  ] as SkillCategory[],
+
+  credentials: [
+    {
+      title: "InAmigos Foundation Internship",
+      issuer: "InAmigos Foundation",
+      type: "internship",
+      link: "https://drive.google.com/drive/u/2/folders/13wFVZXq9aytveHus7OP1GpGb9iN_i9cl",
+      description: "Awarded appreciation certificate for web development, production responsiveness, and payment gateway delivery.",
+    },
+    {
+      title: "AI & Machine Learning Software Workshops",
+      issuer: "Industry Engineering Consortium",
+      dates: "Jan 2026 – Feb 2026",
+      type: "workshop",
+      description: "Participated in hands-on workshops covering practical ML implementation, emerging technologies, and modern developer tooling.",
+    },
+    {
+      title: "Active Algorithmic Mastery & LeetCode",
+      issuer: "LeetCode (Self-directed)",
+      type: "practice",
+      link: "https://leetcode.com/u/datsaryan/",
+      description: "Regularly solves algorithmic challenges covering Trees, Graphs, Dynamic Programming, and Arrays.",
+    },
+    {
+      title: "IBM Web Development Certificate",
+      issuer: "IBM / YourLearning",
+      type: "certification",
+      link: "https://skills.yourlearning.ibm.com/certificate/share/30c6fbdeddewogICJsZWFybmVyQ05VTSIgOiAiNzc1MTU3OVJFRyIsCiAgIm9iamVjdFR5cGUiIDogIkFDVElWSVRZIiwKICAib2JqZWN0SWQiIDogIlVSTC03NEQ0NDI0MTIxRTMiCn0a030fe9500-10",
+      description: "Professional certification validating web application architecture, client-side engineering, and standards compliance.",
+    },
+    {
+      title: "Introduction to IoT Certification",
+      issuer: "NPTEL / IIT",
+      type: "certification",
+      link: "https://drive.google.com/file/d/1r910n2UXHTJkGke2zjC3cP9q_9YSJ2fI/view",
+      description: "Comprehensive national certification on Internet of Things architectures, embedded networks, and sensor data.",
+    },
+  ] as CertificationItem[],
+};
