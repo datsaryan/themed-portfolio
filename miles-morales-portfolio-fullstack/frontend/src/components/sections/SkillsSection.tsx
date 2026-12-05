@@ -1,11 +1,68 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { motion, useScroll, useSpring, useTransform, useReducedMotion } from 'motion/react';
 import { useResumeData } from '../../data/useResumeData';
 import { Cpu, Server, Layout, Database, Wrench, ShieldCheck, Terminal, CheckCircle2 } from 'lucide-react';
 import { sound } from '../../audio/soundEngine';
-import { Reveal, RevealStagger, RevealItem } from '../effects/ScrollReveal';
+import { Reveal } from '../effects/ScrollReveal';
+
+
+/** How many columns the skills grid currently has (matches md:grid-cols-2 / lg:grid-cols-3). */
+const useGridColumns = (): number => {
+  const read = () => (window.innerWidth >= 1024 ? 3 : window.innerWidth >= 768 ? 2 : 1);
+  const [cols, setCols] = useState(read);
+  useEffect(() => {
+    const onResize = () => setCols(read());
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+  return cols;
+};
+
+interface SlideInProps {
+  index: number;
+  cols: number;
+  children: React.ReactNode;
+}
+
+/**
+ * Scroll-linked slide: the card glides in from the side as it enters the
+ * viewport and glides back out when you scroll up again (fully reversible).
+ * Left column slides in from the left, right column from the right, the
+ * middle column rises from below.
+ */
+const SlideIn: React.FC<SlideInProps> = ({ index, cols, children }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+
+  const col = index % cols;
+  const dist = cols === 1 ? 70 : 140;
+  let fromX = 0;
+  let fromY = 0;
+  if (cols === 1) fromX = index % 2 === 0 ? -dist : dist;
+  else if (cols === 2) fromX = col === 0 ? -dist : dist;
+  else if (col === 0) fromX = -dist;
+  else if (col === 2) fromX = dist;
+  else fromY = 90;
+
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 100%', 'start 62%'] });
+  const progress = useSpring(scrollYProgress, { stiffness: 110, damping: 24, mass: 0.6 });
+  const x = useTransform(progress, [0, 1], [fromX, 0]);
+  const y = useTransform(progress, [0, 1], [fromY, 0]);
+  const opacity = useTransform(progress, [0, 0.7], [0, 1]);
+  const scale = useTransform(progress, [0, 1], [0.94, 1]);
+
+  if (reduced) return <div>{children}</div>;
+
+  return (
+    <motion.div ref={ref} style={{ x, y, opacity, scale, willChange: 'transform' }}>
+      {children}
+    </motion.div>
+  );
+};
 
 export const SkillsSection: React.FC = () => {
   const { skillCategories } = useResumeData();
+  const cols = useGridColumns();
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [rippleCategory, setRippleCategory] = useState<string | null>(null);
 
@@ -61,15 +118,15 @@ export const SkillsSection: React.FC = () => {
       </Reveal>
 
       {/* Skills Matrix Grid */}
-      <RevealStagger className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {skillCategories.map((cat) => {
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {skillCategories.map((cat, index) => {
           const isSelected = selectedCategory === cat.category;
           const isRippling = rippleCategory === cat.category;
           return (
-            <RevealItem
-              key={cat.category}
+            <SlideIn key={cat.category} index={index} cols={cols}>
+            <div
               onClick={() => handleCategoryClick(cat.category)}
-              className={`relative bg-surface/90 border p-6 comic-border cursor-pointer transition-all overflow-hidden ${
+              className={`relative h-full bg-surface border p-6 comic-border cursor-pointer transition-all overflow-hidden ${
                 isSelected
                   ? 'border-spider shadow-comic-hard bg-surface'
                   : isRippling
@@ -127,10 +184,11 @@ export const SkillsSection: React.FC = () => {
                 </span>
                 <span className="text-spider font-bold">STATUS: DEPLOYABLE</span>
               </div>
-            </RevealItem>
+            </div>
+            </SlideIn>
           );
         })}
-      </RevealStagger>
+      </div>
     </section>
   );
 };
