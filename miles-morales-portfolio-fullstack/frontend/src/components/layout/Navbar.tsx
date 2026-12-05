@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Volume2, VolumeX, Zap, Menu, X, FileDown, Music, Play, Pause } from 'lucide-react';
 import { sound, SongInfo, BGM_TRACK } from '../../audio/soundEngine';
 import { WebShooterToggle } from '../effects/WebShooterToggle';
+import { scrollToTarget } from '../effects/SmoothScroll';
 
 interface NavbarProps {
   onTriggerVenom: () => void;
@@ -36,10 +37,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onTriggerVenom }) => {
   const handleNavClick = (href: string) => {
     sound.playClick();
     setMobileMenuOpen(false);
-    const element = document.querySelector(href);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
+    scrollToTarget(href);
   };
 
   return (
@@ -57,7 +55,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onTriggerVenom }) => {
           onClick={(e) => {
             e.preventDefault();
             sound.playThwip();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            scrollToTarget(0);
           }}
           className="group flex items-center gap-3 focus:outline-none"
         >

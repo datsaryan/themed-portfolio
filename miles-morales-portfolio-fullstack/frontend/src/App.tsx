@@ -3,6 +3,7 @@ import { HalftoneBackground } from './components/effects/HalftoneBackground';
 import { CustomCursor } from './components/effects/CustomCursor';
 import { HangingSpiderman } from './components/effects/HangingSpiderman';
 import { ScrollWebFall } from './components/effects/ScrollWebFall';
+import { SmoothScroll } from './components/effects/SmoothScroll';
 import { Navbar } from './components/layout/Navbar';
 import { HeroSection } from './components/sections/HeroSection';
 import { AboutSection } from './components/sections/AboutSection';
@@ -59,6 +60,9 @@ export function App() {
 
   return (
     <div className="relative min-h-screen bg-void text-web font-sans selection:bg-spider selection:text-white">
+      {/* Inertial smooth scrolling */}
+      <SmoothScroll />
+
       {/* Visual background layers */}
       <HalftoneBackground />
 

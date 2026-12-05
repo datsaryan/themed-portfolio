@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, useScroll, useTransform, useReducedMotion } from 'motion/react';
 import { useResumeData } from '../../data/useResumeData';
 import { sound, SongInfo, BGM_TRACK } from '../../audio/soundEngine';
+import { scrollToTarget } from '../effects/SmoothScroll';
 import { ArrowDown, FileText, Send, Radio, Terminal, Zap, Headphones, Play, Pause } from 'lucide-react';
 
 // Staggered mount-in for the hero copy — fires once on load, not on scroll,
@@ -37,14 +38,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onTriggerVenom }) => {
 
   const scrollToMissions = () => {
     sound.playThwip();
-    const el = document.querySelector('#projects');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    scrollToTarget('#projects');
   };
 
   const scrollToContact = () => {
     sound.playClick();
-    const el = document.querySelector('#contact');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    scrollToTarget('#contact');
   };
 
   return (

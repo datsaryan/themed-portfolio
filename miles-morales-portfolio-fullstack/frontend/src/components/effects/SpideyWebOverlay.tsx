@@ -178,6 +178,7 @@ export const SpideyWebOverlay: React.FC<SpideyWebOverlayProps> = ({
       className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
       role="dialog"
       aria-modal="true"
+      data-lenis-prevent
     >
       {/* Canvas for dynamic procedural spider web */}
       <canvas

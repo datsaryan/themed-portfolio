@@ -2,13 +2,14 @@ import React from 'react';
 import { useResumeData } from '../../data/useResumeData';
 import { ArrowUp, Github, Linkedin, Terminal, Shield } from 'lucide-react';
 import { sound } from '../../audio/soundEngine';
+import { scrollToTarget } from '../effects/SmoothScroll';
 
 export const Footer: React.FC = () => {
   const { personal } = useResumeData();
 
   const scrollToTop = () => {
     sound.playThwip();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToTarget(0);
   };
 
   return (

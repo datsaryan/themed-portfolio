@@ -36,7 +36,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
       </div>
 
       {/* Scrollable Content Body */}
-      <div className="p-6 sm:p-8 overflow-y-auto space-y-6">
+      <div className="p-6 sm:p-8 overflow-y-auto space-y-6" data-lenis-prevent>
         {/* Header */}
         <div>
           <div className="flex flex-wrap items-center gap-2 mb-2">
