@@ -177,6 +177,34 @@ export const RESUME_DATA = {
       metrics: ["4 Spring REST Endpoints", "Dockerized Compose Stack", "3-Cloud Architecture", "Zero-Downtime Flyway"],
       accentColor: "#00f0ff",
     },
+    {
+      id: "gym-desk",
+      missionNumber: "MISSION 05",
+      title: "Gym Desk",
+      subtitle: "Gym Management & Member Retention Web App",
+      dates: "Nov 2026",
+      sector: "SMALL BUSINESS OPERATIONS",
+      techStack: [
+        "Node.js",
+        "Express",
+        "PostgreSQL",
+        "JavaScript",
+        "JWT",
+        "bcrypt",
+        "Docker",
+        "PWA",
+      ],
+      summary:
+        "Mobile-friendly web app that replaces a gym owner's paper register: members, plan renewals, dues, WhatsApp reminders, and one-tap daily check-ins.",
+      bullets: [
+        "Built a multi-tenant gym management app on Node.js, Express, and PostgreSQL with 15+ REST endpoints, JWT login, bcrypt-hashed passwords, rate-limited auth, and per-gym data isolation via gym_id so one deployment can serve several gyms.",
+        "Implemented membership logic server-side: plan expiry, renewals, pending dues, and payment history computed on calendar dates in the gym's timezone, plus a one-tap daily check-in (one per member per day, undoable) and an overview of active/expiring/expired members, monthly revenue, busiest hours, and members who have gone quiet.",
+        "Shipped a build-step-free vanilla JavaScript frontend as an installable PWA for phones, with WhatsApp click-to-chat renewal and dues reminders, JSON backup export, and 15 integration tests covering renewals, dues, settings, and isolation between gyms.",
+      ],
+      githubUrl: "https://github.com/datsaryan/GYM-Desk",
+      metrics: ["15+ REST Endpoints", "15 Integration Tests", "Multi-Tenant (gym_id)", "Installable PWA"],
+      accentColor: "#ff7a1a",
+    },
   ] as ProjectItem[],
 
   skillCategories: [

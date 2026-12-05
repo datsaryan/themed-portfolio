@@ -42,7 +42,7 @@ export const ProjectsSection: React.FC = () => {
       <Reveal className="mb-12">
         <div className="flex items-center gap-2 mb-2 font-mono text-xs uppercase tracking-widest text-spider font-bold">
           <Target className="w-4 h-4" />
-          <span>ACTIVE MISSIONS // 03</span>
+          <span>ACTIVE MISSIONS // {String(missions.length).padStart(2, '0')}</span>
           <span className="text-borderDark">————</span>
           <span className="text-subtext">FIELD OPERATIONS & CASE FILES</span>
         </div>
@@ -73,7 +73,9 @@ export const ProjectsSection: React.FC = () => {
             <RevealItem
               key={mission.id}
               onClick={(e) => handleCardClick(e, mission)}
-              className={`group relative bg-surface/90 border comic-border p-6 sm:p-7 cursor-pointer flex flex-col justify-between transition-all duration-200 overflow-hidden ${
+              className={`${
+                missions.length % 2 === 1 && index === missions.length - 1 ? 'md:col-span-2' : ''
+              } group relative bg-surface/90 border comic-border p-6 sm:p-7 cursor-pointer flex flex-col justify-between transition-all duration-200 overflow-hidden ${
                 rippleId === mission.id
                   ? 'border-spider shadow-[0_0_24px_4px_rgba(230,36,41,0.55)]'
                   : 'border-borderDark'
