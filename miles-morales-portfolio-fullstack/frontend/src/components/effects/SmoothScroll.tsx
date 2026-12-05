@@ -2,13 +2,18 @@ import { useEffect } from 'react';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 
+/** Wheel/trackpad glide: lower = floatier and longer-coasting, higher = snappier (0.05 - 0.12 is the useful range). */
+const WHEEL_LERP = 0.07;
+/** Same idea for touch screens. */
+const TOUCH_LERP = 0.08;
+
 /**
  * Inertial smooth scrolling (Lenis). It drives the real window scroll, so
  * everything that reads scroll position (framer-motion's useScroll, the sticky
  * mission stack, ScrollWebFall, the hero parallax) keeps working unchanged.
  *
  * - Disabled for visitors with prefers-reduced-motion.
- * - Touch devices keep native momentum scrolling (Lenis only smooths wheel/trackpad).
+ * - Touch screens are smoothed too (syncTouch); set it to false below to go back to native touch scrolling.
  * - Scrollable panels (project dossier, web overlay) opt out with data-lenis-prevent.
  */
 
@@ -33,8 +38,11 @@ export function SmoothScroll(): null {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const instance = new Lenis({
-      lerp: 0.1, // lower = floatier, higher = snappier
+      lerp: WHEEL_LERP,
       smoothWheel: true,
+      syncTouch: true,
+      syncTouchLerp: TOUCH_LERP,
+      touchInertiaExponent: 1.8,
     });
     lenis = instance;
 

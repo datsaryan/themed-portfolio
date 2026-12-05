@@ -186,8 +186,8 @@ const StackItem: React.FC<StackItemProps> = ({ mission, index, total, progress, 
       className={`sticky ${isLast ? '' : 'mb-[22vh] md:mb-[26vh]'}`}
       style={{ top: STICKY_TOP + index * STICKY_STEP, perspective: 1400 }}
     >
-      <motion.div style={{ scale, transformOrigin: 'top center' }}>
-        <motion.div style={{ rotateX, y: lift, transformOrigin: 'top center' }}>
+      <motion.div style={{ scale, transformOrigin: 'top center', willChange: 'transform' }}>
+        <motion.div style={{ rotateX, y: lift, transformOrigin: 'top center', willChange: 'transform' }}>
           <MissionCard
             mission={mission}
             index={index}
