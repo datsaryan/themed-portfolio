@@ -37,6 +37,8 @@ services:
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       NOTIFY_TO_EMAIL: ${NOTIFY_TO_EMAIL:-aryansobdh@gmail.com}
       NOTIFY_FROM_EMAIL: ${NOTIFY_FROM_EMAIL:-}
+      # Job-fit checker — optional. Leave unset and the feature stays off.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     ports:
       - "8080:8080"
 

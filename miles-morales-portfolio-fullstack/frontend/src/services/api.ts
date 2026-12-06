@@ -86,4 +86,54 @@ export async function submitContactMessage(payload: ContactPayload): Promise<boo
   }
 }
 
+/* ------------------------------------------------------------------ */
+/* Job-fit checker                                                     */
+/* ------------------------------------------------------------------ */
+
+export type FitVerdict = 'STRONG' | 'PARTIAL' | 'WEAK' | 'NOT_A_JOB';
+export interface FitMatch { requirement: string; evidence: string; missionId: string | null }
+export interface FitGap { requirement: string; note: string }
+export interface FitResult { verdict: FitVerdict; summary: string; matches: FitMatch[]; gaps: FitGap[] }
+
+export type FitError = 'rate-limited' | 'invalid' | 'unavailable' | 'network' | 'timeout';
+export type FitOutcome = { ok: true; data: FitResult } | { ok: false; error: FitError };
+
+export const FIT_MIN_CHARS = 40;
+export const FIT_MAX_CHARS = 6000;
+
+/** Maps an HTTP status from POST /api/fit to what the UI should tell the visitor. */
+export function fitErrorFromStatus(status: number): FitError {
+  if (status === 429) return 'rate-limited';
+  if (status === 400) return 'invalid';
+  return 'unavailable'; // 502 (AI provider failed), 503 (not configured), anything else
+}
+
+/** True only when the backend is reachable AND has the AI key configured. Free: no AI call is made. */
+export async function fetchFitEnabled(): Promise<boolean> {
+  const result = await request<{ enabled: boolean }>('/api/fit/status', { timeoutMs: 6000 });
+  return result.ok && result.data.enabled === true;
+}
+
+export async function runFitCheck(jobDescription: string): Promise<FitOutcome> {
+  if (!API_BASE) return { ok: false, error: 'unavailable' };
+  const controller = new AbortController();
+  let timedOut = false;
+  // The AI call itself can take 10-20s; this only stops a hung connection.
+  const timer = setTimeout(() => { timedOut = true; controller.abort(); }, 40000);
+  try {
+    const res = await fetch(`${API_BASE}/api/fit`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jobDescription }),
+      signal: controller.signal,
+    });
+    if (!res.ok) return { ok: false, error: fitErrorFromStatus(res.status) };
+    return { ok: true, data: (await res.json()) as FitResult };
+  } catch {
+    return { ok: false, error: timedOut ? 'timeout' : 'network' };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export const api = { getJson, request };

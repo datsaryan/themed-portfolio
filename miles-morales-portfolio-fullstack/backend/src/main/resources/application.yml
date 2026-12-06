@@ -44,3 +44,12 @@ app:
     # NOTIFY_TO_EMAIL / NOTIFY_FROM_EMAIL env vars.
     to-email: ${NOTIFY_TO_EMAIL:}
     from-email: ${NOTIFY_FROM_EMAIL:}
+  fit:
+    # Job-fit checker (POST /api/fit). Disabled until ANTHROPIC_API_KEY is set,
+    # and the frontend hides the section while it is disabled.
+    api-key: ${ANTHROPIC_API_KEY:}
+    model: ${FIT_MODEL:claude-haiku-5-5}
+    # Abuse / spend protection. See FitRateLimiter.
+    per-ip-limit: ${FIT_PER_IP_LIMIT:4}
+    per-ip-window-minutes: ${FIT_PER_IP_WINDOW_MINUTES:60}
+    daily-limit: ${FIT_DAILY_LIMIT:150}

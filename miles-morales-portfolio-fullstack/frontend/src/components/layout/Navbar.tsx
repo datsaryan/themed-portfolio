@@ -3,6 +3,7 @@ import { Volume2, VolumeX, Zap, Menu, X, FileDown, Music, Play, Pause } from 'lu
 import { sound, SongInfo, BGM_TRACK } from '../../audio/soundEngine';
 import { WebShooterToggle } from '../effects/WebShooterToggle';
 import { scrollToTarget } from '../effects/SmoothScroll';
+import { useFitEnabled } from '../../data/useFitEnabled';
 
 interface NavbarProps {
   onTriggerVenom: () => void;
@@ -26,13 +27,16 @@ export const Navbar: React.FC<NavbarProps> = ({ onTriggerVenom }) => {
     };
   }, []);
 
+  // The FIT SCAN section only exists when the backend has the AI feature switched on.
+  const fitEnabled = useFitEnabled();
   const navItems = [
-    { label: 'ORIGIN', href: '#about', badge: '01' },
-    { label: 'SUIT SPECS', href: '#skills', badge: '02' },
-    { label: 'MISSIONS', href: '#projects', badge: '03' },
-    { label: 'TIMELINE', href: '#timeline', badge: '04' },
-    { label: 'COMMS', href: '#contact', badge: '05' },
-  ];
+    { label: 'ORIGIN', href: '#about' },
+    { label: 'SUIT SPECS', href: '#skills' },
+    { label: 'MISSIONS', href: '#projects' },
+    ...(fitEnabled ? [{ label: 'FIT SCAN', href: '#fit' }] : []),
+    { label: 'TIMELINE', href: '#timeline' },
+    { label: 'COMMS', href: '#contact' },
+  ].map((item, i) => ({ ...item, badge: String(i + 1).padStart(2, '0') }));
 
   const handleNavClick = (href: string) => {
     sound.playClick();
