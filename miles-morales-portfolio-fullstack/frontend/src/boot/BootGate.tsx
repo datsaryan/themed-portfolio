@@ -7,10 +7,9 @@ import { BOOT_MODE } from './bootMode';
 // covers the gap while it downloads.
 const CinematicLoader = lazy(() => import('./CinematicLoader'));
 // Video intro: used when <html data-boot="video"> (see bootMode.ts to switch back).
-const VideoLoader = lazy(() => import('./VideoLoader'));
 // Code-drawn animated intro: used when <html data-boot="animated">.
 const AnimatedLoader = lazy(() => import('./AnimatedLoader'));
-const Loader = BOOT_MODE === 'animated' ? AnimatedLoader : BOOT_MODE === 'video' ? VideoLoader : CinematicLoader;
+const Loader = BOOT_MODE === 'animated' ? AnimatedLoader : CinematicLoader;
 
 interface BoundaryProps { onFail: () => void; children: ReactNode; }
 
