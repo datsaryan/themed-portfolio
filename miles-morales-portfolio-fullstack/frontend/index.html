@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="scroll-smooth" data-boot="animated">
+<html lang="en" class="scroll-smooth" data-boot="none">
   <!-- data-boot="animated"  = code-drawn animated intro (src/boot/AnimatedLoader.tsx)
        data-boot="video"     = video intro (src/boot/VideoLoader.tsx)
        data-boot="cinematic" = the original rescue-Gwen cinematic
@@ -66,7 +66,8 @@
       #ps-loader.ps-hidden { opacity: 0; pointer-events: none; }
       /* Video / animated intro modes: the Gwen splash is not used. */
       html[data-boot="video"] #ps-loader,
-      html[data-boot="animated"] #ps-loader { display: none !important; }
+      html[data-boot="animated"] #ps-loader,
+      html[data-boot="none"] #ps-loader { display: none !important; }
 
       #ps-scene {
         position: absolute;

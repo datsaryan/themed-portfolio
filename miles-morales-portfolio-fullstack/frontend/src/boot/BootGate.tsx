@@ -32,6 +32,8 @@ export function BootGate({ children }: { children: ReactNode }) {
   const finish = useCallback(() => setLoaderDone(true), []);
   const bail = useCallback(() => { setAppMounted(true); setLoaderDone(true); }, []);
 
+  if (BOOT_MODE === 'none') return <>{children}</>;
+
   return (
     <>
       {appMounted && children}
