@@ -1,5 +1,9 @@
 <!doctype html>
-<html lang="en" class="scroll-smooth">
+<html lang="en" class="scroll-smooth" data-boot="animated">
+  <!-- data-boot="animated"  = code-drawn animated intro (src/boot/AnimatedLoader.tsx)
+       data-boot="video"     = video intro (src/boot/VideoLoader.tsx)
+       data-boot="cinematic" = the original rescue-Gwen cinematic
+       A copy of the original file is in frontend/backup/rescue-gwen-cinematic/ -->
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -60,6 +64,9 @@
       }
       html.light #ps-loader { color: rgb(20 20 25); }
       #ps-loader.ps-hidden { opacity: 0; pointer-events: none; }
+      /* Video / animated intro modes: the Gwen splash is not used. */
+      html[data-boot="video"] #ps-loader,
+      html[data-boot="animated"] #ps-loader { display: none !important; }
 
       #ps-scene {
         position: absolute;

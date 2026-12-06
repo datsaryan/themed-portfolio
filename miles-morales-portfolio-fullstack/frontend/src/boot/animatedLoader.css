@@ -1,0 +1,159 @@
+/* Code-drawn intro (SVG + CSS). Loaded lazily with the AnimatedLoader chunk.
+   Timeline (seconds): 0 fall -> 2.4 hero dives in -> 4.8 web shot -> 6.2 catch
+   -> hold until the portfolio is ready -> release (swing away) -> fade. */
+
+.an-root {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: #05070b;
+  color: #f3f4f8;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  touch-action: none;
+  opacity: 1;
+  transition: opacity var(--an-fade, 650ms) ease;
+}
+.an-root.an-exiting { opacity: 0; pointer-events: none; }
+
+.an-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* ---------- ambient motion (loops) ---------- */
+@keyframes an-rise {
+  from { transform: translateY(var(--from, 1100px)); }
+  to   { transform: translateY(var(--to, -800px)); }
+}
+.an-rise { animation: an-rise var(--dur, 12s) linear var(--delay, 0s) infinite; will-change: transform; }
+
+@keyframes an-spin { to { transform: rotate(360deg); } }
+.an-spin { animation: an-spin var(--spin, 20s) linear infinite; }
+
+@keyframes an-tumble {
+  from { transform: translateY(var(--from, 1100px)) rotate(0deg); }
+  to   { transform: translateY(var(--to, -800px)) rotate(var(--rot, 360deg)); }
+}
+.an-shard { animation: an-tumble var(--dur, 6s) linear var(--delay, 0s) infinite; }
+
+@keyframes an-ember {
+  0%   { transform: translate(0, 1300px); opacity: 0; }
+  10%  { opacity: 1; }
+  50%  { transform: translate(var(--dx, 20px), 500px); }
+  90%  { opacity: 0.9; }
+  100% { transform: translate(calc(var(--dx, 20px) * -0.6), -350px); opacity: 0; }
+}
+.an-ember { animation: an-ember var(--dur, 9s) linear var(--delay, 0s) infinite; }
+
+@keyframes an-sway {
+  0%, 100% { transform: translate(-10px, 0) rotate(-5deg); }
+  50%      { transform: translate(12px, 8px) rotate(5deg); }
+}
+.an-sway { animation: an-sway 3.4s ease-in-out infinite; }
+
+@keyframes an-hair {
+  0%, 100% { transform: rotate(-7deg); }
+  50%      { transform: rotate(8deg); }
+}
+.an-hair { transform-origin: 0 0; animation: an-hair 0.9s ease-in-out infinite; }
+.an-hair-b { animation-duration: 1.15s; animation-delay: -0.3s; }
+.an-hair-c { animation-duration: 0.8s; animation-delay: -0.55s; }
+
+@keyframes an-bob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-9px); }
+}
+.an-bob { animation: an-bob 2.4s ease-in-out infinite; }
+
+/* ---------- story beats (play once) ---------- */
+@keyframes an-hero-dive {
+  0%   { transform: translate(-320px, 40px) rotate(-58deg) scale(1.9); }
+  100% { transform: translate(400px, 300px) rotate(-70deg) scale(1.6); }
+}
+@keyframes an-hero-catch {
+  from { transform: translate(400px, 300px) rotate(-70deg) scale(1.6); }
+  to   { transform: translate(572px, 292px) rotate(-62deg) scale(1.6); }
+}
+.an-hero { animation:
+  an-hero-dive 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) 2.4s both,
+  an-hero-catch 0.9s cubic-bezier(0.5, 0, 0.2, 1) 5.3s forwards; }
+
+@keyframes an-web-draw {
+  from { stroke-dashoffset: 1; opacity: 1; }
+  to   { stroke-dashoffset: 0; opacity: 1; }
+}
+@keyframes an-web-off { to { opacity: 0; } }
+.an-web {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  animation: an-web-draw 0.45s ease-out 4.8s forwards, an-web-off 0.3s ease 6.3s forwards;
+}
+
+@keyframes an-flash { 0% { opacity: 0; } 25% { opacity: 0.6; } 100% { opacity: 0; } }
+.an-flash { opacity: 0; animation: an-flash 0.7s ease-out 6.2s forwards; }
+
+@keyframes an-ring { from { transform: scale(0.1); opacity: 0.9; } to { transform: scale(4.2); opacity: 0; } }
+.an-ring { opacity: 0; transform-origin: 0 0; animation: an-ring 0.9s ease-out 6.2s forwards; }
+
+@keyframes an-punch {
+  0%, 100% { transform: scale(1); }
+  35%      { transform: scale(1.07); }
+}
+.an-punch { transform-origin: 800px 450px; animation: an-punch 1s ease-out 6.2s; }
+
+/* gentle push-in on the whole scene while the story runs */
+@keyframes an-push { from { transform: scale(1.08); } to { transform: scale(1); } }
+.an-push { transform-origin: 800px 450px; animation: an-push 7s ease-out both; }
+
+/* release: the pair swings off once the portfolio is ready */
+@keyframes an-release {
+  0%   { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+  100% { transform: translate(1300px, -900px) rotate(24deg) scale(0.35); opacity: 0.9; }
+}
+.an-root.an-release .an-pair { animation: an-release 0.95s cubic-bezier(0.55, 0, 0.9, 0.4) forwards; }
+
+/* ---------- HUD ---------- */
+.an-vignette {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(0,0,0,0) 40%, rgba(0,0,0,0.7) 100%);
+}
+.an-hud {
+  position: absolute; left: 0; right: 0; bottom: 11%;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  pointer-events: none; text-align: center;
+}
+.an-cap {
+  font: 700 clamp(15px, 2.4vw, 22px)/1 'Bangers', 'Oswald', Impact, sans-serif;
+  letter-spacing: 0.14em; text-transform: uppercase; color: #fff;
+  text-shadow: 0 2px 0 #e62429, 0 0 18px rgba(0,0,0,0.8);
+  position: absolute; opacity: 0;
+  animation: an-cap 2.5s ease both;
+}
+@keyframes an-cap { 0% { opacity: 0; transform: translateY(8px); } 15%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+.an-sub {
+  margin-top: 34px; font: 600 11px/1 'JetBrains Mono', ui-monospace, monospace;
+  letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255,255,255,0.65);
+}
+.an-status { color: rgba(255,255,255,0.9); animation: an-pulse 1.2s ease-in-out infinite; }
+@keyframes an-pulse { 50% { opacity: 0.4; } }
+
+.an-btn {
+  position: absolute; z-index: 2; display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 16px; font: 700 12px/1 'JetBrains Mono', ui-monospace, monospace;
+  letter-spacing: 0.12em; text-transform: uppercase; color: #fff;
+  background: rgba(5, 6, 10, 0.55); border: 1px solid rgba(255,255,255,0.35);
+  backdrop-filter: blur(6px); cursor: pointer; transition: background 0.2s, border-color 0.2s;
+  top: max(18px, env(safe-area-inset-top)); right: 18px;
+}
+.an-btn:hover, .an-btn:focus-visible { background: #e62429; border-color: #e62429; outline: none; }
+.an-btn[disabled] { opacity: 0.7; cursor: default; background: rgba(5,6,10,0.55); border-color: rgba(255,255,255,0.35); }
+
+/* ---------- reduced motion: a still frame of the catch ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .an-rise, .an-spin, .an-shard, .an-ember, .an-sway, .an-hair, .an-bob, .an-push, .an-punch,
+  .an-flash, .an-ring, .an-cap, .an-status { animation: none !important; }
+  .an-hero { animation: none !important; transform: translate(572px, 292px) rotate(-62deg) scale(1.6); }
+  .an-web, .an-flash, .an-ring { display: none; }
+  .an-ember { opacity: 0.7; transform: translate(0, 450px); }
+  .an-rise { transform: translateY(300px); }
+  .an-shard { transform: translateY(400px); }
+}
