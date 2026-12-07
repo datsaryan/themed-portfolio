@@ -31,8 +31,12 @@ import java.util.stream.Collectors;
 
 /**
  * Compares a pasted job description against the portfolio's own data (profile,
- * missions, skills, certifications) using Claude, and returns a validated,
+ * missions, skills, certifications) using an AI model, and returns a validated,
  * trimmed FitResult.
+ *
+ * Provider (app.fit.provider / FIT_PROVIDER):
+ *   gemini    (default) - Google Gemini API; has a free tier that needs no billing account
+ *   anthropic           - Claude API (paid)
  *
  * Safety properties:
  *  - The model only ever sees data that is already public on the site.
@@ -47,8 +51,11 @@ public class FitService {
 
     private static final Logger log = LoggerFactory.getLogger(FitService.class);
 
-    private static final String API_URL = "https://api.anthropic.com/v1/messages";
-    private static final String API_VERSION = "2023-06-01";
+    private static final String ANTHROPIC_URL = "https://api.anthropic.com/v1/messages";
+    private static final String ANTHROPIC_VERSION = "2023-06-01";
+    private static final String GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/";
+    static final String DEFAULT_GEMINI_MODEL = "gemini-3.5-flash";
+    static final String DEFAULT_ANTHROPIC_MODEL = "claude-haiku-5-5";
     private static final Set<String> VERDICTS = Set.of("STRONG", "PARTIAL", "WEAK", "NOT_A_JOB");
 
     private static final int MAX_MATCHES = 8;
@@ -61,6 +68,7 @@ public class FitService {
     private final ObjectMapper mapper;
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
 
+    private final boolean gemini;
     private final String apiKey;
     private final String model;
 
@@ -69,18 +77,22 @@ public class FitService {
                       SkillCategoryRepository skillRepository,
                       CertificationRepository certificationRepository,
                       ObjectMapper mapper,
-                      @Value("${app.fit.api-key:}") String apiKey,
-                      @Value("${app.fit.model:claude-haiku-5-5}") String model) {
+                      @Value("${app.fit.provider:gemini}") String provider,
+                      @Value("${app.fit.gemini-api-key:}") String geminiApiKey,
+                      @Value("${app.fit.api-key:}") String anthropicApiKey,
+                      @Value("${app.fit.model:}") String model) {
         this.profileRepository = profileRepository;
         this.projectRepository = projectRepository;
         this.skillRepository = skillRepository;
         this.certificationRepository = certificationRepository;
         this.mapper = mapper;
-        this.apiKey = apiKey == null ? "" : apiKey.trim();
-        this.model = model;
+        this.gemini = !"anthropic".equalsIgnoreCase(provider == null ? "" : provider.trim());
+        String key = gemini ? geminiApiKey : anthropicApiKey;
+        this.apiKey = key == null ? "" : key.trim();
+        this.model = (model == null || model.isBlank()) ? (gemini ? DEFAULT_GEMINI_MODEL : DEFAULT_ANTHROPIC_MODEL) : model.trim();
     }
 
-    /** The feature is off (and the frontend hides it) until ANTHROPIC_API_KEY is set. */
+    /** The feature is off (and the frontend hides it) until the selected provider's API key is set. */
     public boolean isEnabled() {
         return !apiKey.isEmpty();
     }
@@ -178,40 +190,74 @@ public class FitService {
 
     private String callModel(String system, String user) {
         try {
-            ObjectNode body = mapper.createObjectNode();
-            body.put("model", model);
-            body.put("max_tokens", 1100);
-            body.put("system", system);
-            ArrayNode messages = body.putArray("messages");
-            ObjectNode msg = messages.addObject();
-            msg.put("role", "user");
-            msg.put("content", user);
-
-            HttpRequest request = HttpRequest.newBuilder(URI.create(API_URL))
-                    .timeout(Duration.ofSeconds(30))
-                    .header("content-type", "application/json")
-                    .header("x-api-key", apiKey)
-                    .header("anthropic-version", API_VERSION)
-                    .POST(HttpRequest.BodyPublishers.ofString(mapper.writeValueAsString(body)))
-                    .build();
-
-            HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
-            if (response.statusCode() / 100 != 2) {
-                // Log the status only, never the body or the key.
-                log.warn("Fit check: Anthropic API returned HTTP {}", response.statusCode());
-                throw new FitUnavailableException("AI provider returned HTTP " + response.statusCode());
-            }
-
-            JsonNode root = mapper.readTree(response.body());
-            String text = root.path("content").path(0).path("text").asText("");
-            if (text.isBlank()) throw new FitUnavailableException("AI provider returned no text");
-            return text;
+            return gemini ? callGemini(system, user) : callAnthropic(system, user);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new FitUnavailableException("Interrupted while calling the AI provider", e);
         } catch (IOException e) {
             throw new FitUnavailableException("Could not reach the AI provider", e);
         }
+    }
+
+    private String callGemini(String system, String user) throws IOException, InterruptedException {
+        ObjectNode body = mapper.createObjectNode();
+        body.putObject("systemInstruction").putArray("parts").addObject().put("text", system);
+        ObjectNode content = body.putArray("contents").addObject();
+        content.put("role", "user");
+        content.putArray("parts").addObject().put("text", user);
+        ObjectNode config = body.putObject("generationConfig");
+        config.put("responseMimeType", "application/json");
+        // Generous on purpose: reasoning models spend part of this budget on thinking before the answer.
+        config.put("maxOutputTokens", 4096);
+
+        HttpRequest request = HttpRequest.newBuilder(URI.create(GEMINI_URL + model + ":generateContent"))
+                .timeout(Duration.ofSeconds(45))
+                .header("content-type", "application/json")
+                .header("x-goog-api-key", apiKey)
+                .POST(HttpRequest.BodyPublishers.ofString(mapper.writeValueAsString(body)))
+                .build();
+
+        HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
+        if (response.statusCode() / 100 != 2) {
+            // Log the status only, never the body or the key. 429 here usually means the free quota is used up.
+            log.warn("Fit check: Gemini API returned HTTP {}", response.statusCode());
+            throw new FitUnavailableException("AI provider returned HTTP " + response.statusCode());
+        }
+
+        StringBuilder text = new StringBuilder();
+        for (JsonNode part : mapper.readTree(response.body()).path("candidates").path(0).path("content").path("parts")) {
+            if (!part.path("thought").asBoolean(false)) text.append(part.path("text").asText(""));
+        }
+        if (text.toString().isBlank()) throw new FitUnavailableException("AI provider returned no text");
+        return text.toString();
+    }
+
+    private String callAnthropic(String system, String user) throws IOException, InterruptedException {
+        ObjectNode body = mapper.createObjectNode();
+        body.put("model", model);
+        body.put("max_tokens", 1100);
+        body.put("system", system);
+        ObjectNode msg = body.putArray("messages").addObject();
+        msg.put("role", "user");
+        msg.put("content", user);
+
+        HttpRequest request = HttpRequest.newBuilder(URI.create(ANTHROPIC_URL))
+                .timeout(Duration.ofSeconds(30))
+                .header("content-type", "application/json")
+                .header("x-api-key", apiKey)
+                .header("anthropic-version", ANTHROPIC_VERSION)
+                .POST(HttpRequest.BodyPublishers.ofString(mapper.writeValueAsString(body)))
+                .build();
+
+        HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
+        if (response.statusCode() / 100 != 2) {
+            log.warn("Fit check: Anthropic API returned HTTP {}", response.statusCode());
+            throw new FitUnavailableException("AI provider returned HTTP " + response.statusCode());
+        }
+
+        String text = mapper.readTree(response.body()).path("content").path(0).path("text").asText("");
+        if (text.isBlank()) throw new FitUnavailableException("AI provider returned no text");
+        return text;
     }
 
     /* ---------------------------------------------------------------- */

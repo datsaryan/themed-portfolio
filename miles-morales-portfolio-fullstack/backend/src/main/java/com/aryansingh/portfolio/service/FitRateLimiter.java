@@ -40,9 +40,9 @@ public class FitRateLimiter {
 
     @Autowired
     public FitRateLimiter(
-            @Value("${app.fit.per-ip-limit:4}") int perVisitorLimit,
+            @Value("${app.fit.per-ip-limit:3}") int perVisitorLimit,
             @Value("${app.fit.per-ip-window-minutes:60}") int windowMinutes,
-            @Value("${app.fit.daily-limit:150}") int dailyLimit) {
+            @Value("${app.fit.daily-limit:20}") int dailyLimit) {
         this(perVisitorLimit, Duration.ofMinutes(windowMinutes), dailyLimit, Clock.systemUTC());
     }
 

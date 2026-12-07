@@ -13,7 +13,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class FitServiceTest {
 
     private final FitService service =
-            new FitService(null, null, null, null, new ObjectMapper(), "test-key", "test-model");
+            new FitService(null, null, null, null, new ObjectMapper(), "gemini", "test-key", "", "");
     private final Set<String> ids = Set.of("hiretrack", "gym-desk");
 
     @Test

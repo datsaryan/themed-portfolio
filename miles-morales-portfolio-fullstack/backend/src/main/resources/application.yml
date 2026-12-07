@@ -45,11 +45,17 @@ app:
     to-email: ${NOTIFY_TO_EMAIL:}
     from-email: ${NOTIFY_FROM_EMAIL:}
   fit:
-    # Job-fit checker (POST /api/fit). Disabled until ANTHROPIC_API_KEY is set,
-    # and the frontend hides the section while it is disabled.
+    # Job-fit checker (POST /api/fit). Disabled until the chosen provider's key
+    # is set, and the frontend hides the section while it is disabled.
+    #   gemini (default): free tier, no billing account needed -> GEMINI_API_KEY
+    #   anthropic:        paid                                  -> ANTHROPIC_API_KEY
+    provider: ${FIT_PROVIDER:gemini}
+    gemini-api-key: ${GEMINI_API_KEY:}
     api-key: ${ANTHROPIC_API_KEY:}
-    model: ${FIT_MODEL:claude-haiku-5-5}
-    # Abuse / spend protection. See FitRateLimiter.
-    per-ip-limit: ${FIT_PER_IP_LIMIT:4}
+    # Blank = the provider's default model (gemini-3.5-flash / claude-haiku-5-5).
+    model: ${FIT_MODEL:}
+    # Abuse / quota protection. See FitRateLimiter. Keep daily-limit at or below
+    # your Gemini free-tier daily quota (see AI Studio -> rate limits).
+    per-ip-limit: ${FIT_PER_IP_LIMIT:3}
     per-ip-window-minutes: ${FIT_PER_IP_WINDOW_MINUTES:60}
-    daily-limit: ${FIT_DAILY_LIMIT:150}
+    daily-limit: ${FIT_DAILY_LIMIT:20}
