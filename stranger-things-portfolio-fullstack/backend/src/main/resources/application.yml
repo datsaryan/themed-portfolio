@@ -1,34 +1,28 @@
+server:
+  port: ${PORT:8080}
+
 spring:
   application:
-    name: stranger-things-portfolio
-  profiles:
-    default: local
-
+    name: portfolio-backend
   datasource:
-    url: jdbc:postgresql://localhost:5432/portfolio_db
-    username: ${DB_USERNAME:postgres}
-    password: ${DB_PASSWORD:postgres}
-    driver-class-name: org.postgresql.Driver
-
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/portfolio}
+    username: ${SPRING_DATASOURCE_USERNAME:portfolio}
+    password: ${SPRING_DATASOURCE_PASSWORD:portfolio}
   jpa:
     hibernate:
       ddl-auto: validate
-    show-sql: false
+    open-in-view: false
     properties:
       hibernate:
-        dialect: org.hibernate.dialect.PostgreSQLDialect
         format_sql: true
-
   flyway:
     enabled: true
     locations: classpath:db/migration
-    baseline-on-migrate: true
-
   mail:
-    host: ${MAIL_HOST:smtp.gmail.com}
-    port: 587
-    username: ${MAIL_USERNAME:aryansobdh@gmail.com}
-    password: ${MAIL_PASSWORD:}
+    host: ${SMTP_HOST:}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
     properties:
       mail:
         smtp:
@@ -36,23 +30,32 @@ spring:
           starttls:
             enable: true
 
-server:
-  port: 8080
-  error:
-    include-message: always
-    include-binding-errors: always
-
 app:
-  jwt:
-    secret: ${JWT_SECRET:StrangerThingsPortfolioSecretKey2024AryanSinghHawkins}
-    expiration-ms: 86400000
   cors:
-    allowed-origins: ${CORS_ORIGINS:http://localhost:5173,http://localhost:3000}
+    allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:http://localhost:5173}
   admin:
-    username: ${ADMIN_USERNAME:admin}
-    password: ${ADMIN_PASSWORD:hawkins1983}
-
-logging:
-  level:
-    com.aryansingh: DEBUG
-    org.springframework.security: INFO
+    # Required to read contact messages via GET /api/contact. Leave unset
+    # locally to keep that endpoint disabled by default in dev.
+    api-key: ${ADMIN_API_KEY:}
+  notify:
+    # Email notifications on new contact submissions. Both blank by default —
+    # EmailService skips sending (and the app still boots fine) unless
+    # SMTP_HOST above and this are both set. Names match docker-compose.yml's
+    # NOTIFY_TO_EMAIL / NOTIFY_FROM_EMAIL env vars.
+    to-email: ${NOTIFY_TO_EMAIL:}
+    from-email: ${NOTIFY_FROM_EMAIL:}
+  fit:
+    # Job-fit checker (POST /api/fit). Disabled until the chosen provider's key
+    # is set, and the frontend hides the section while it is disabled.
+    #   gemini (default): free tier, no billing account needed -> GEMINI_API_KEY
+    #   anthropic:        paid                                  -> ANTHROPIC_API_KEY
+    provider: ${FIT_PROVIDER:gemini}
+    gemini-api-key: ${GEMINI_API_KEY:}
+    api-key: ${ANTHROPIC_API_KEY:}
+    # Blank = the provider's default model (gemini-3.5-flash / claude-haiku-5-5).
+    model: ${FIT_MODEL:}
+    # Abuse / quota protection. See FitRateLimiter. Keep daily-limit at or below
+    # your Gemini free-tier daily quota (see AI Studio -> rate limits).
+    per-ip-limit: ${FIT_PER_IP_LIMIT:3}
+    per-ip-window-minutes: ${FIT_PER_IP_WINDOW_MINUTES:60}
+    daily-limit: ${FIT_DAILY_LIMIT:20}
