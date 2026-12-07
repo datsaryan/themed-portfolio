@@ -108,10 +108,15 @@ export function fitErrorFromStatus(status: number): FitError {
   return 'unavailable'; // 502 (AI provider failed), 503 (not configured), anything else
 }
 
-/** True only when the backend is reachable AND has the AI key configured. Free: no AI call is made. */
-export async function fetchFitEnabled(): Promise<boolean> {
-  const result = await request<{ enabled: boolean }>('/api/fit/status', { timeoutMs: 6000 });
-  return result.ok && result.data.enabled === true;
+/**
+ * Is the fit checker switched on? true/false when the backend answered;
+ * null when it could not be reached (e.g. a free host that is still waking
+ * up), so the caller can retry. Free: no AI call is made.
+ */
+export async function fetchFitEnabled(): Promise<boolean | null> {
+  const result = await request<{ enabled: boolean }>('/api/fit/status', { timeoutMs: 8000 });
+  if (!result.ok) return null;
+  return result.data.enabled === true;
 }
 
 export async function runFitCheck(jobDescription: string): Promise<FitOutcome> {
