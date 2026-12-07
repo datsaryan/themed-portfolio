@@ -123,8 +123,8 @@ export async function runFitCheck(jobDescription: string): Promise<FitOutcome> {
   if (!API_BASE) return { ok: false, error: 'unavailable' };
   const controller = new AbortController();
   let timedOut = false;
-  // The AI call itself can take 10-20s; this only stops a hung connection.
-  const timer = setTimeout(() => { timedOut = true; controller.abort(); }, 40000);
+  // Generous on purpose: a free host that has gone to sleep needs 30-60s to wake before the AI call even starts.
+  const timer = setTimeout(() => { timedOut = true; controller.abort(); }, 95000);
   try {
     const res = await fetch(`${API_BASE}/api/fit`, {
       method: 'POST',

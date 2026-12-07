@@ -1,9 +1,9 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Radar, Loader2, CheckCircle2, AlertTriangle, ArrowRight, Eraser, Wand2 } from 'lucide-react';
 import { useResumeData } from '../../data/useResumeData';
 import { useFitEnabled } from '../../data/useFitEnabled';
-import { FIT_MAX_CHARS, FIT_MIN_CHARS, runFitCheck } from '../../services/api';
+import { FIT_MAX_CHARS, FIT_MIN_CHARS, fetchFitEnabled, runFitCheck } from '../../services/api';
 import type { FitError, FitResult, FitVerdict } from '../../services/api';
 import { sound } from '../../audio/soundEngine';
 import { Reveal } from '../effects/ScrollReveal';
@@ -46,6 +46,23 @@ export const FitSection: React.FC = () => {
   const [text, setText] = useState('');
   const [phase, setPhase] = useState<Phase>({ kind: 'idle' });
   const inFlight = useRef(false);
+  const warmed = useRef(false);
+  const [slow, setSlow] = useState(false);
+
+  // After a few seconds of waiting, explain why (free hosting wakes up slowly).
+  const isLoading = phase.kind === 'loading';
+  useEffect(() => {
+    if (!isLoading) { setSlow(false); return; }
+    const t = setTimeout(() => setSlow(true), 6000);
+    return () => clearTimeout(t);
+  }, [isLoading]);
+
+  // Wake the backend while the visitor is still typing or pasting, so the scan itself starts fast.
+  const warmUp = () => {
+    if (warmed.current) return;
+    warmed.current = true;
+    void fetchFitEnabled();
+  };
 
   // Hidden until the backend says the feature is on (see useFitEnabled).
   if (!enabled) return null;
@@ -94,6 +111,7 @@ export const FitSection: React.FC = () => {
           value={text}
           maxLength={FIT_MAX_CHARS}
           onChange={(e) => setText(e.target.value)}
+          onFocus={warmUp}
           disabled={loading}
           rows={9}
           placeholder="Paste the role's description or requirements here…"
@@ -137,7 +155,10 @@ export const FitSection: React.FC = () => {
       <div aria-live="polite" className="mt-6">
         {loading && (
           <div className="relative overflow-hidden bg-surface border border-borderDark p-6 font-mono text-sm text-subtext">
-            <span>// comparing against missions, skills and credentials…</span>
+            <span>
+              // comparing against missions, skills and credentials…
+              {slow && <span className="block mt-1 text-[11px] text-subtext/80">// the free server may be waking up. This can take up to a minute the first time.</span>}
+            </span>
             {!reduced && (
               <motion.div
                 className="absolute inset-y-0 w-24 bg-gradient-to-r from-transparent via-spider/25 to-transparent"
