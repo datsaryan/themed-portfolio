@@ -29,7 +29,7 @@ backend/    Spring Boot REST API + PostgreSQL — serves projects, skills,
 ![Contact — send a web signal](contact.png)
 
 ### FitTest
-![FitTest — Shows best match](fit_test.png,fit_test2.png)
+![FitTest — Shows best match](fit_test.png)
 
 ## Tech stack
 
