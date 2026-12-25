@@ -9,24 +9,27 @@ backend/    Spring Boot REST API + PostgreSQL — serves projects, skills,
             certifications, and stores contact submissions
 ```
 
-**Live site:** [miles-morales-portfolio-iota.vercel.app](https://miles-morales-portfolio-iota.vercel.app)
+**Live site:** [miles-morales-portfolio-iota.vercel.app](https://themed-portfolio-lyart.vercel.app)
 
 ## Screenshots
 
 ### Hero
-![Hero — Earth-1610 transmission and suit recon HUD](docs/screenshots/hero.png)
+![Hero — Earth-1610 transmission and suit recon HUD](hero.png)
 
 ### About
-![About — background protocol, education and coursework](docs/screenshots/about.png)
+![About — background protocol, education and coursework](about.png)
 
 ### Skills
-![Skills — the suit systems](docs/screenshots/skills.png)
+![Skills — the suit systems](skills.png)
 
 ### Projects
-![Projects — mission cards](docs/screenshots/projects.png)
+![Projects — mission cards](projects.png)
 
 ### Contact
-![Contact — send a web signal](docs/screenshots/contact.png)
+![Contact — send a web signal](contact.png)
+
+### FitTest
+![FitTest — Shows best match](fit_test.png,fit_test2.png)
 
 ## Tech stack
 
