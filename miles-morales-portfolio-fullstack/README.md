@@ -14,19 +14,19 @@ backend/    Spring Boot REST API + PostgreSQL — serves projects, skills,
 ## Screenshots
 
 ### Hero
-![Hero — Earth-1610 transmission and suit recon HUD](docs/screenshots/hero.png)
+![Hero — Earth-1610 transmission and suit recon HUD](hero.png)
 
 ### About
-![About — background protocol, education and coursework](docs/screenshots/about.png)
+![About — background protocol, education and coursework](about.png)
 
 ### Skills
-![Skills — the suit systems](docs/screenshots/skills.png)
+![Skills — the suit systems](skills.png)
 
 ### Projects
-![Projects — mission cards](docs/screenshots/projects.png)
+![Projects — mission cards](projects.png)
 
 ### Contact
-![Contact — send a web signal](docs/screenshots/contact.png)
+![Contact — send a web signal](contact.png)
 
 ## Tech stack
 
